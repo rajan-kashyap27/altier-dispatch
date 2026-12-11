@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALTIER PVT LTD | Dispatch Management</title>
+<style>
+:root{--navy:#142d46;--blue:#2463a6;--bg:#f3f6fa;--line:#dce4ed;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Arial,sans-serif;background:var(--bg);color:#172536}
+header{background:var(--navy);color:white;padding:22px max(18px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}
+header h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:#c9d8e8;font-size:13px}
+.wrap{max-width:1180px;margin:22px auto;padding:0 16px}.notice{background:#fff8e7;border:1px solid #f0d99b;padding:12px 14px;border-radius:10px;margin-bottom:16px;color:#6b5012}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.card small{color:var(--muted)}.card strong{display:block;font-size:27px;margin-top:5px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button,button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}.tabs button.secondary,button.secondary{background:#e8eef5;color:#20354b}.panel h2{font-size:18px;margin:0 0 14px}
+form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}label{display:block;font-size:13px;color:#42546a;font-weight:600}input,select,textarea{width:100%;padding:10px;margin-top:5px;border:1px solid #cbd5e1;border-radius:8px;background:white;font:inherit}textarea{min-height:72px} .full{grid-column:1/-1}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters input{max-width:230px;margin:0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:900px;background:white}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f0f4f8;color:#40536a;position:sticky;top:0}td button{padding:6px 9px;font-size:12px}.muted{color:var(--muted)}.hidden{display:none}.status{font-size:13px;margin-left:6px}.empty{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}form{grid-template-columns:1fr 1fr}}@media(max-width:480px){form{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:19px}}
+@media print{header,.notice,.tabs,.filters,.no-print,#entryPanel{display:none!important}body{background:white}.wrap{max-width:none;margin:0;padding:0}.panel{border:0;padding:0}.tablewrap{overflow:visible}table{min-width:0}th,td{font-size:10px;padding:5px}}
+</style>
+</head>
+<body>
+<header><div><h1>ALTIER PVT LTD</h1><p>Vehicle Dispatch Management System</p></div><div id="connection">Database: Not connected</div></header>
+<main class="wrap">
+<div class="notice"><b>Important:</b> Public access is enabled as requested. Anyone with this website link can view and add/edit dispatch records. Deletion is disabled. Do not enter confidential customer or personal information unless approved by your company.</div>
+<section class="cards">
+<div class="card"><small>Total Dispatches</small><strong id="totalCount">0</strong></div>
+<div class="card"><small>Today's Dispatches</small><strong id="todayCount">0</strong></div>
+<div class="card"><small>Alloy Wheels</small><strong id="alloyCount">0</strong></div>
+<div class="card"><small>Non-Alloy Wheels</small><strong id="nonAlloyCount">0</strong></div>
+</section>
+<div class="tabs no-print"><button id="showEntry">New Dispatch</button><button class="secondary" id="showRecords">Dispatch Records</button></div>
+<section class="panel" id="entryPanel">
+<h2 id="formTitle">New Dispatch Entry</h2>
+<form id="dispatchForm">
+<input type="hidden" id="recordId">
+<label>Dispatch Date<input id="dispatchDate" type="date" required></label>
+<label>Vehicle Model / Variant<input id="vehicleModel" placeholder="e.g. ALTIER Cargo"></label>
+<label>Vehicle / Chassis No.<input id="vehicleNo" required placeholder="Vehicle or chassis number"></label>
+<label>Motor Details<input id="motor" placeholder="Company / model / serial no."></label>
+<label>Battery Type<select id="batteryType"><option value="">Select</option><option>Lead Acid</option><option>Lithium</option><option>Other</option></select></label>
+<label>Battery Company / Model<input id="batteryModel" placeholder="Company and model"></label>
+<label>Battery Serial No.<input id="batterySerial"></label>
+<label>Charger Details<input id="charger" placeholder="Company / voltage / model"></label>
+<label>Charger Serial No.<input id="chargerSerial"></label>
+<label>Wheel Type<select id="wheelType"><option value="">Select</option><option>Alloy</option><option>Non-Alloy</option></select></label>
+<label>Tyre Details<input id="tyres" placeholder="Size / brand / quantity"></label>
+<label>Controller Details<input id="controller"></label>
+<label>Mirror / Lights / Indicators<input id="mirrorLights"></label>
+<label>Other Parts<input id="otherParts" placeholder="Comma-separated parts and quantities"></label>
+<label>Quantity<input id="quantity" type="number" min="1" value="1"></label>
+<label>Dealer / Customer Name<input id="customer"></label>
+<label>Destination / City<input id="destination"></label>
+<label>Invoice / Challan No.<input id="invoice"></label>
+<label class="full">Remarks<textarea id="remarks" placeholder="Any additional dispatch notes"></textarea></label>
+<div class="actions full"><button type="submit" id="saveBtn">Save Dispatch</button><button type="button" class="secondary" id="resetBtn">Clear Form</button><span class="status" id="formStatus"></span></div>
+</form>
+</section>
+<section class="panel hidden" id="recordsPanel">
+<h2>Dispatch Records</h2>
+<div class="filters no-print"><input id="searchBox" placeholder="Search vehicle, customer, invoice..."><input id="fromDate" type="date" aria-label="From date"><input id="toDate" type="date" aria-label="To date"><button id="clearFilters" class="secondary">Clear Filters</button><button id="exportCsv">Export CSV</button><button id="printBtn" class="secondary">Print</button></div>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Vehicle / Chassis</th><th>Battery</th><th>Charger</th><th>Wheels</th><th>Other Parts</th><th>Qty</th><th>Customer / Destination</th><th class="no-print">Action</th></tr></thead><tbody id="recordsBody"><tr><td colspan="9" class="empty">No records yet.</td></tr></tbody></table></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY";
+let db=null, records=[];
+const $=id=>document.getElementById(id);
+const fields=["dispatchDate","vehicleModel","vehicleNo","motor","batteryType","batteryModel","batterySerial","charger","chargerSerial","wheelType","tyres","controller","mirrorLights","otherParts","quantity","customer","destination","invoice","remarks"];
+const today=new Date().toLocaleDateString("en-CA");
+$("dispatchDate").value=today;
+function connected(){return SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_")}
+function setStatus(msg){$("formStatus").textContent=msg}
+function show(which){$("entryPanel").classList.toggle("hidden",which!=="entry");$("recordsPanel").classList.toggle("hidden",which!=="records")}
+$("showEntry").onclick=()=>show("entry");$("showRecords").onclick=()=>{show("records");render()};
+function payload(){let o={};fields.forEach(f=>o[f.replace(/[A-Z]/g,m=>"_"+m.toLowerCase())]=$(f).value.trim());o.quantity=Number(o.quantity||1);return o}
+function fill(r){fields.forEach(f=>{let k=f.replace(/[A-Z]/g,m=>"_"+m.toLowerCase());$(f).value=r[k]??(f==="quantity"?1:"")});$("recordId").value=r.id;$("formTitle").textContent="Edit Dispatch Entry";$("saveBtn").textContent="Update Dispatch";show("entry");window.scrollTo({top:0,behavior:"smooth"})}
+function reset(){ $("dispatchForm").reset();$("recordId").value="";$("dispatchDate").value=today;$("quantity").value=1;$("formTitle").textContent="New Dispatch Entry";$("saveBtn").textContent="Save Dispatch";setStatus("")}
+$("resetBtn").onclick=reset;
+async function load(){if(!db){$("connection").textContent="Database: Setup required";return} $("connection").textContent="Database: Connecting...";let {data,error}=await db.from("dispatches").select("*").order("dispatch_date",{ascending:false});if(error){$("connection").textContent="Database error: "+error.message;return}records=data||[];$("connection").textContent="Database: Connected";render()}
+$("dispatchForm").onsubmit=async e=>{e.preventDefault();if(!db){setStatus("Please connect Supabase first. See README.");return}
+let data=payload(),id=$("recordId").value;setStatus("Saving...");
+let result=id?await db.from("dispatches").update(data).eq("id",id):await db.from("dispatches").insert(data);
+if(result.error){setStatus("Error: "+result.error.message);return}reset();setStatus("Saved successfully.");await load();show("records")};
+function filtered(){let q=$("searchBox").value.toLowerCase(),from=$("fromDate").value,to=$("toDate").value;return records.filter(r=>(!from||r.dispatch_date>=from)&&(!to||r.dispatch_date<=to)&&(!q||JSON.stringify(r).toLowerCase().includes(q)))}
+function render(){let list=filtered();$("totalCount").textContent=records.reduce((n,r)=>n+Number(r.quantity||1),0);$("todayCount").textContent=records.filter(r=>r.dispatch_date===today).reduce((n,r)=>n+Number(r.quantity||1),0);$("alloyCount").textContent=records.filter(r=>r.wheel_type==="Alloy").reduce((n,r)=>n+Number(r.quantity||1),0);$("nonAlloyCount").textContent=records.filter(r=>r.wheel_type==="Non-Alloy").reduce((n,r)=>n+Number(r.quantity||1),0);
+$("recordsBody").innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.dispatch_date)}</td><td><b>${esc(r.vehicle_no)}</b><br>${esc(r.vehicle_model||"")}</td><td>${esc([r.battery_type,r.battery_model,r.battery_serial].filter(Boolean).join(" / "))}</td><td>${esc([r.charger,r.charger_serial].filter(Boolean).join(" / "))}</td><td>${esc(r.wheel_type)}</td><td>${esc([r.tyres,r.controller,r.mirror_lights,r.other_parts].filter(Boolean).join("; "))}</td><td>${esc(r.quantity)}</td><td>${esc([r.customer,r.destination].filter(Boolean).join(" / "))}</td><td class="no-print"><button onclick="editRecord('${r.id}')">Edit</button></td></tr>`).join(""):'<tr><td colspan="9" class="empty">No matching records.</td></tr>'}
+function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.editRecord=id=>{let r=records.find(x=>x.id===id);if(r)fill(r)};
+["searchBox","fromDate","toDate"].forEach(id=>$(id).addEventListener("input",render));
+$("clearFilters").onclick=()=>{$("searchBox").value=$("fromDate").value=$("toDate").value="";render()};
+$("printBtn").onclick=()=>window.print();
+$("exportCsv").onclick=()=>{let rows=filtered(),cols=Object.keys(rows[0]||{});if(!cols.length)return alert("No records to export");let csv=[cols.join(","),...rows.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="altier-dispatch-report.csv";a.click();URL.revokeObjectURL(a.href)};
+if(connected()){db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);load()}else{load()}
+</script>
+</body></html>
